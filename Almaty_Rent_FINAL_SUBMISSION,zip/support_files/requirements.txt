@@ -1,0 +1,9 @@
+# Pin this minimum because the notebook uses OneHotEncoder(sparse_output=False).
+pandas
+numpy
+scikit-learn>=1.2
+matplotlib
+seaborn
+openpyxl
+joblib
+reportlab
