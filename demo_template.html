@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Алматы · Айлық пәтерақы</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#14352e;font:16px/1.5 system-ui,Arial,sans-serif}main{max-width:1070px;margin:auto;padding:5vh 24px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px}header b{letter-spacing:1.4px}header span{color:#526660}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;letter-spacing:-1px;margin:38px 0 24px}article{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}form,aside{padding:clamp(20px,3vw,34px);border-radius:22px}form{background:white;display:grid;grid-template-columns:1fr 1fr;gap:18px;border:1px solid #e1e6de}label{display:grid;align-content:end;gap:6px;font-size:14px;font-weight:550;min-width:0}input,select{min-width:0;width:100%;font:inherit;font-size:16px;background:#fafbf8;color:#123a32;border:1px solid #cfd8d2;border-radius:9px;padding:12px 9px}input:focus,select:focus{outline:2px solid #199577}aside{background:#103e35;color:white;display:flex;flex-direction:column;gap:12px;justify-content:center}output{display:block;font-size:clamp(32px,4vw,46px);font-weight:650;line-height:1.18;letter-spacing:-1px;color:#c8f596}p{margin:0}small,footer{font-size:14px;color:#526660}aside small{color:#c2d9d1}hr{border:none;border-top:1px solid #487268;width:100%;margin:8px 0}footer{margin-top:20px;max-width:850px}button{border:0;background:#e7f3ee;color:#0b604d;padding:13px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}button:hover{background:#d6ede4}.wide{grid-column:1/-1}#warn{color:#ffe2ab;font-size:14px}#warn:empty{display:none}#median{font-size:23px;font-weight:600}
+@media(max-width:760px){article{grid-template-columns:1fr}main{padding:22px 14px}header{font-size:12px}form{gap:12px;padding:16px}h1{margin:24px 0 18px}aside{gap:6px}label{font-size:13px}input,select{padding:10px 6px;font-size:15px}}
+</style></head><body><main>
+<header><b>ALMATY RENT</b><span>19.11.2026 · 254 хабарландыру</span></header>
+<h1>Пәтердің айлық жалдау бағасы</h1>
+<article><form id="form">
+<label>Аудан<select id="district"><option value="Alatau">Алатау</option><option value="Almaly">Алмалы</option><option value="Bostandyk">Бостандық</option><option value="Nauryzbay">Наурызбай</option><option value="Turksib">Түрксіб</option></select></label>
+<label>Ауданы, м²<input id="area" type="number" value="39" min="20" max="154.8" step="0.1" required></label>
+<label>Бөлме саны<input id="rooms" type="number" value="1" min="1" max="4" required></label>
+<label>Пәтер қабаты<input id="floor" type="number" value="4" min="1" max="23" required></label>
+<label>Үйдегі қабат саны<input id="total" type="number" value="12" min="5" max="33" required></label>
+<label>Жиһаз<select id="furnishing"><option value="full">Толық</option><option value="partial">Жартылай</option></select></label>
+<label>Пәтердің жағдайы<select id="condition"><option value="new_or_recent">Жаңа</option><option value="maintained">Күтімі жақсы</option><option value="renovated">Жөнделген</option><option value="older_clean">Ескі, таза</option></select></label>
+<label>МУИТ-ке дейін, км<input id="km" type="number" value="7.95" min="0.97" max="13.17" step="0.01" required></label>
+<small class="wide">Ауданды ауыстырғанда университетке дейінгі түзу сызық бойымен есептелген қашықтықтың медианасы қойылады. Нақты қашықтықты өзің енгізе аласың.</small>
+<button type="reset" class="wide">Бастапқы мысалға қайту</button></form>
+<aside aria-live="polite"><p>Айына шамамен</p><output id="price"></output><small id="unit"></small><p id="warn"></p><hr><p>Аудандағы медиана</p><span id="median"></span><small id="count"></small><hr><small>Модельдің орташа абсолюттік қатесі 39 тест нысанында 83 088 ₸, ал оқытуға кірмеген тұрғын үй кешендерінде 119 540 ₸ болды.</small></aside></article>
+<footer>Модель 2026 жылғы 19 қарашадағы хабарландырулар бойынша үйренді. Болжам сол кезеңдегі ұсыныс бағасын көрсетеді. Нақты келісім бағасы мен бүгінгі нарықтағы баға өзгеше болуы мүмкін.</footer>
+<script>
+const model=__MODEL__;
+function predict(nums,cats){
+ const features=nums.map((v,i)=>Math.fround((v-model.mu[i])/model.sd[i]));
+ model.cats.forEach((values,i)=>values.forEach(v=>features.push(+(cats[i]===v))));
+ let total=0;
+ for(let node of model.trees){
+  while(Array.isArray(node))node=node[features[node[0]]<=node[1]?2:3];
+  total+=node;
+ }
+ return Math.round(total/model.trees.length);
+}
+const el=id=>document.getElementById(id), val=id=>el(id).value, money=v=>new Intl.NumberFormat("ru-RU").format(v)+" ₸";
+function refresh(){
+ const d=val('district'),[median,count,dist,lo,hi]=model.stats[d],a=['area','rooms','floor','total','km'].map(id=>Number(val(id)));
+ el('median').textContent=money(median);
+ el('count').textContent=el('district').selectedOptions[0].text+' · '+count+' хабарландыру';
+ const err=!el('form').checkValidity()?'Мәндерді көрсетілген шектерде енгіз.':a[2]>a[3]?'Пәтер қабаты үйдегі қабат санынан аспауы керек.':'';
+ el('warn').textContent=err||(a[4]<lo||a[4]>hi?'Бұл қашықтық аудандағы деректер ауқымынан тыс.':'');
+ const price=err?null:predict(a,[d,val('condition'),val('furnishing')]);
+ el('price').textContent=err?'—':money(price);
+ el('unit').textContent=err?'':money(Math.round(price/a[0]))+' / м²';
+}
+el('form').addEventListener('input',e=>{if(e.target.id==='district')el('km').value=model.stats[val('district')][2].toFixed(2);refresh()});
+el('form').addEventListener('reset',()=>setTimeout(refresh,0));
+el('form').addEventListener('submit',e=>e.preventDefault());refresh();
+</script></main></body></html>
